@@ -25,7 +25,8 @@ export default function Navbar() {
 
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#0a0a0a]/90 backdrop-blur-md border-b border-white/10">
+    <>
+      <header className="sticky top-0 z-50 w-full bg-[#0a0a0a]/90 backdrop-blur-md border-b border-white/10">
       {/* Announcement Bar */}
       <div className="bg-accent text-white text-xs font-bold text-center py-2 uppercase tracking-wide bg-[#e63946]">
         Free Shipping on Orders Above Rs. 5000
@@ -93,12 +94,12 @@ export default function Navbar() {
         {/* Icons & Account Section */}
         <div className="flex items-center gap-2 sm:gap-4 lg:gap-6 text-white min-w-fit">
           <div className="relative group h-full flex items-center p-2">
-            <button className="hover:text-[#e63946] transition-colors flex items-center gap-1 sm:gap-2">
+            <Link to={user ? "/profile" : "/login"} className="hover:text-[#e63946] transition-colors flex items-center gap-1 sm:gap-2">
               <FiUser className="text-xl sm:text-2xl lg:text-xl" />
               <span className="hidden lg:block text-[9px] font-bold uppercase tracking-[0.2em] max-w-[80px] truncate">
                 {user ? user.name.split(' ')[0] : 'Account'}
               </span>
-            </button>
+            </Link>
             
             {/* Account Dropdown */}
             <div className="absolute top-[80%] right-0 w-72 bg-[#111] border border-white/10 p-6 rounded-sm shadow-2xl opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none group-hover:pointer-events-auto z-[60] hidden md:block">
@@ -157,111 +158,109 @@ export default function Navbar() {
 
       </div>
 
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div 
-              initial={{ opacity: 0 }} 
-              animate={{ opacity: 1 }} 
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black z-[110] md:hidden"
-              onClick={toggleMobileMenu}
-            />
-            <motion.div
-              initial={{ x: '-100%' }} 
-              animate={{ x: 0 }} 
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300, mass: 0.8 }}
-              className="fixed inset-y-0 left-0 w-full h-full bg-[#0a0a0a] z-[120] p-10 overflow-y-auto flex flex-col"
-            >
-              <div className="flex justify-between items-center mb-16 px-4">
-                <Link to="/" className="flex items-center gap-2" onClick={toggleMobileMenu}>
-                  <div className="w-10 h-10 bg-[#e63946] flex items-center justify-center -skew-x-12 rounded-sm shadow-xl">
-                    <span className="text-white font-heading text-2xl font-black italic">R</span>
-                  </div>
-                  <span className="font-heading text-3xl font-black tracking-tighter italic text-white underline decoration-[#e63946]/40 underline-offset-8">AZORS</span>
-                </Link>
-                <button onClick={toggleMobileMenu} className="text-white text-4xl hover:text-[#e63946] transition-transform hover:rotate-90 duration-300">
-                  <FiX />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-4 px-4">
-                {navLinks.map((link) => (
-                  <div key={link.name} className="border-b border-white/5 last:border-0 overflow-hidden">
-                    <div className="flex items-center justify-between py-6">
-                        <Link 
-                            to={link.path} 
-                            className="uppercase font-heading text-4xl font-black italic tracking-tighter text-white hover:text-[#e63946] transition-colors flex-1" 
-                            onClick={toggleMobileMenu}
-                        >
-                            {link.name}
-                        </Link>
-                        {link.sub.length > 0 && (
-                            <button 
-                                onClick={() => setActiveMenu(activeMenu === link.name ? null : link.name)}
-                                className={`p-6 text-white hover:text-[#e63946] transition-transform duration-300 ${activeMenu === link.name ? 'rotate-180' : ''}`}
-                            >
-                                <FiChevronDown className="text-2xl" />
-                            </button>
-                        )}
-                    </div>
-                    
-                    <AnimatePresence>
-                        {activeMenu === link.name && link.sub.length > 0 && (
-                            <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                className="ml-6 flex flex-col gap-6 pb-8"
-                            >
-                                {link.sub.map(subItem => (
-                                    <Link 
-                                        key={subItem}
-                                        to={`${link.path}/${subItem.toLowerCase().replace(' & ', '-').replace(' ', '-')}`} 
-                                        className="text-gray-400 font-bold text-sm uppercase tracking-widest hover:text-[#e63946] transition-colors" 
-                                        onClick={toggleMobileMenu}
-                                    >
-                                        {subItem}
-                                    </Link>
-                                ))}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-auto pt-20 flex flex-col gap-6 px-4 mb-10">
-                {user ? (
-                   <>
-                      <Link to="/profile" className="flex items-center justify-between bg-white/5 border border-white/10 p-6 text-white font-bold uppercase text-xs tracking-widest" onClick={toggleMobileMenu}>
-                        <div className="flex items-center gap-4">
-                            <FiUser className="text-[#e63946] text-xl" /> My Profile
-                        </div>
-                        <FiChevronDown className="-rotate-90 opacity-40" />
-                      </Link>
-                      <button 
-                        onClick={() => { logout(); toggleMobileMenu(); }}
-                        className="bg-[#e63946] text-white p-6 font-bold uppercase text-xs tracking-widest flex items-center justify-center gap-4 hover:bg-white hover:text-black transition-all"
-                      >
-                         <FiLogOut className="text-xl" /> Sign Out from Razors
-                      </button>
-                   </>
-                ) : (
-                  <>
-                    <Link to="/login" className="bg-white text-black text-center py-6 font-bold uppercase tracking-widest text-xs hover:bg-gray-200 transition-colors" onClick={toggleMobileMenu}>Sign In</Link>
-                    <Link to="/signup" className="border-2 border-[#e63946] text-[#e63946] text-center py-6 font-bold uppercase tracking-widest text-xs hover:bg-[#e63946] hover:text-white transition-all" onClick={toggleMobileMenu}>Join The Elite</Link>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-
-
     </header>
+    <AnimatePresence>
+      {mobileMenuOpen && (
+        <>
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
+            onClick={toggleMobileMenu}
+          />
+          <motion.div
+            initial={{ x: '-100%' }} 
+            animate={{ x: 0 }} 
+            exit={{ x: '-100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300, mass: 0.8 }}
+            className="fixed inset-0 w-full h-[100dvh] bg-[#0a0a0a] z-[120] p-8 overflow-y-auto flex flex-col sm:max-w-md"
+          >
+            <div className="flex justify-between items-center mb-10">
+              <Link to="/" className="flex items-center gap-2" onClick={toggleMobileMenu}>
+                <div className="w-10 h-10 bg-[#e63946] flex items-center justify-center -skew-x-12 rounded-sm shadow-xl">
+                  <span className="text-white font-heading text-2xl font-black italic">R</span>
+                </div>
+                <span className="font-heading text-2xl font-black tracking-tighter italic text-white">AZORS</span>
+              </Link>
+              <button onClick={toggleMobileMenu} className="text-white text-3xl hover:text-[#e63946] transition-transform hover:rotate-90 duration-300">
+                <FiX />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {navLinks.map((link) => (
+                <div key={link.name} className="border-b border-white/5 last:border-0">
+                  <div className="flex items-center justify-between py-4">
+                      <Link 
+                          to={link.path} 
+                          className="uppercase font-heading text-3xl font-black italic tracking-tighter text-white hover:text-[#e63946] transition-colors flex-1" 
+                          onClick={toggleMobileMenu}
+                      >
+                          {link.name}
+                      </Link>
+                      {link.sub.length > 0 && (
+                          <button 
+                              onClick={() => setActiveMenu(activeMenu === link.name ? null : link.name)}
+                              className={`p-4 text-white hover:text-[#e63946] transition-transform duration-300 ${activeMenu === link.name ? 'rotate-180' : ''}`}
+                          >
+                              <FiChevronDown className="text-xl" />
+                          </button>
+                      )}
+                  </div>
+                  
+                  <AnimatePresence>
+                      {activeMenu === link.name && link.sub.length > 0 && (
+                          <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              className="ml-4 flex flex-col gap-4 pb-6"
+                          >
+                              {link.sub.map(subItem => (
+                                  <Link 
+                                      key={subItem}
+                                      to={`${link.path}/${subItem.toLowerCase().replace(' & ', '-').replace(' ', '-')}`} 
+                                      className="text-gray-400 font-bold text-xs uppercase tracking-widest hover:text-[#e63946] transition-colors" 
+                                      onClick={toggleMobileMenu}
+                                  >
+                                      {subItem}
+                                  </Link>
+                              ))}
+                          </motion.div>
+                      )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-auto pt-10 flex flex-col gap-4 mb-6">
+              {user ? (
+                 <>
+                    <Link to="/profile" className="flex items-center justify-between bg-white/5 border border-white/10 p-5 text-white font-bold uppercase text-[10px] tracking-widest" onClick={toggleMobileMenu}>
+                      <div className="flex items-center gap-4">
+                          <FiUser className="text-[#e63946] text-lg" /> Profile
+                      </div>
+                      <FiChevronDown className="-rotate-90 opacity-40" />
+                    </Link>
+                    <button 
+                      onClick={() => { logout(); toggleMobileMenu(); }}
+                      className="bg-[#e63946] text-white p-5 font-bold uppercase text-[10px] tracking-widest flex items-center justify-center gap-4"
+                    >
+                       <FiLogOut className="text-lg" /> Sign Out
+                    </button>
+                 </>
+              ) : (
+                <>
+                  <Link to="/login" className="bg-white text-black text-center py-5 font-bold uppercase tracking-widest text-[10px] hover:bg-gray-200 transition-colors" onClick={toggleMobileMenu}>Sign In</Link>
+                  <Link to="/signup" className="border-2 border-[#e63946] text-[#e63946] text-center py-5 font-bold uppercase tracking-widest text-[10px] hover:bg-[#e63946] hover:text-white transition-all" onClick={toggleMobileMenu}>Join The Elite</Link>
+                </>
+              )}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
